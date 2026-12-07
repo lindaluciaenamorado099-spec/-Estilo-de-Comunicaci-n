@@ -1,1 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta de estilos de comunicación | Líderes</title>
+<style>
+:root{--navy:#18354d;--teal:#347f7b;--gold:#c6a34a;--ink:#243746;--muted:#64727d;--bg:#f3f6f8;--line:#dce4e9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{max-width:900px;margin:32px auto;padding:0 16px 40px}
+header{background:var(--navy);color:white;border-radius:18px;padding:30px 32px;border-bottom:6px solid var(--gold)}
+.kicker{letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:#e6d49e;font-weight:bold}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.12;margin:10px 0}
+header p{margin:8px 0 0;color:#e7eef3}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:18px;box-shadow:0 5px 18px rgba(24,53,77,.05)}
+h2{color:var(--navy);font-size:22px;margin:0 0 10px}
+h3{color:var(--navy);font-size:17px;margin:0 0 10px}
+.note{font-size:13px;color:var(--muted)}
+.field{margin:18px 0}
+label.field-label{display:block;font-weight:bold;margin-bottom:7px}
+input[type=text],textarea{width:100%;padding:13px 14px;border:1px solid #bdcbd4;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.progress-row{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:10px 0 7px}
+progress{width:100%;height:9px;accent-color:var(--teal)}
+.question{padding:18px 0;border-bottom:1px solid var(--line)}
+.question:last-child{border-bottom:0}
+.qtitle{font-weight:600;margin-bottom:12px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale label{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;font-size:13px;background:#fbfcfd}
+.scale input{display:block;margin:0 auto 6px;accent-color:var(--teal)}
+.scale label:has(input:checked){background:#e8f2f1;border-color:var(--teal);font-weight:bold}
+.scale-help{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:7px}
+button{border:0;border-radius:10px;padding:14px 22px;background:var(--teal);color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;justify-content:flex-end;margin-top:20px}
+.hidden{display:none!important}
+.result-score{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+.score{border:1px solid var(--line);border-radius:12px;padding:14px}
+.score strong{display:block;color:var(--navy);font-size:17px}
+.score b{font-size:28px;color:var(--teal)}
+.result-main{background:#edf4f4;border-left:5px solid var(--teal);padding:16px;border-radius:8px;margin:16px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+.error{color:#a52b2b;font-size:13px;margin-top:8px}
+@media(max-width:560px){.wrap{margin:14px auto}.card{padding:18px}header{padding:24px 20px}.scale{gap:4px}.scale label{font-size:11px;padding:9px 2px}.result-score{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Herramienta de autoconocimiento para líderes</div>
+  <h1>Encuesta de estilos de comunicación</h1>
+  <p>¿Cómo comunicas, conectas e inspiras como líder?</p>
+</header>
 
+<section class="card" id="intro">
+  <h2>Bienvenido(a)</h2>
+  <p>Este instrumento busca identificar las tendencias de comunicación que predominan en tu manera de relacionarte, tomar decisiones y liderar equipos. También permite reconocer estilos secundarios y abrir una conversación sobre la flexibilidad comunicativa.</p>
+  <p class="note"><strong>Importante:</strong> es un ejercicio de autopercepción con fines formativos. Está inspirado en cuatro estilos asociados al modelo DISC, pero no es una prueba psicométrica validada ni reemplaza una evaluación profesional.</p>
+  <div class="field">
+    <label class="field-label" for="participant">Nombre y apellido <span aria-label="obligatorio">*</span></label>
+    <input id="participant" type="text" maxlength="120" required placeholder="Escribe tu nombre completo">
+  </div>
+  <p class="note">Lee cada afirmación y selecciona qué tanto te identifica en situaciones habituales de trabajo. Responde pensando en cómo actúas realmente, no en cómo consideras que debería actuar un líder.</p>
+  <div class="actions"><button type="button" id="startBtn">Comenzar encuesta</button></div>
+  <div id="nameError" class="error hidden">Por favor, escribe tu nombre para continuar.</div>
+</section>
+
+<form id="survey" class="card hidden">
+  <h2>Cuestionario para participantes</h2>
+  <p class="note">Selecciona una sola respuesta por afirmación. Todas las preguntas son obligatorias.</p>
+  <div class="progress-row"><span id="progressText">0 de 20 respondidas</span><span id="progressPct">0 %</span></div>
+  <progress id="progress" value="0" max="20"></progress>
+  <div id="questions"></div>
+  <div class="field">
+    <label class="field-label" for="reflection">Pregunta abierta de reflexión</label>
+    <p>¿Qué aspecto de tu comunicación consideras que deberías fortalecer para generar un mayor impacto en las personas que lideras?</p>
+    <textarea id="reflection" maxlength="1500" placeholder="Escribe tu reflexión aquí..."></textarea>
+  </div>
+  <div id="formError" class="error hidden">Responde las 20 afirmaciones antes de enviar.</div>
+  <div class="actions"><button type="submit" id="submitBtn">Finalizar y conocer mi resultado</button></div>
+</form>
+
+<section id="results" class="card hidden" aria-live="polite">
+  <h2>Tu resultado de autoconocimiento</h2>
+  <p id="greeting"></p>
+  <div id="scores" class="result-score"></div>
+  <div id="profile" class="result-main"></div>
+  <p class="note">Los puntajes son orientativos. Cada estilo obtiene entre 5 y 25 puntos. Si dos estilos quedan empatados o tienen una diferencia de 0 a 2 puntos, se interpreta como un perfil combinado; no se fuerza una única etiqueta.</p>
+  <h3>Una invitación a reflexionar</h3>
+  <p>¿Tu estilo de comunicación facilita o dificulta que otros se acerquen a ti? ¿Cómo puedes adaptar tu mensaje para conectar mejor con las personas que lideras?</p>
+  <p id="saveStatus" class="note"></p>
+  <div class="actions"><button type="button" onclick="window.print()">Imprimir o guardar resultado</button></div>
+</section>
+
+<footer>Instrumento formativo de autopercepción · Marca personal y liderazgo auténtico</footer>
+</div>
+
+<script>
+// Para guardar respuestas en Google Sheets, pega aquí la URL de tu aplicación web de Google Apps Script.
+// Si se deja vacío, la encuesta calcula y muestra el resultado, pero no envía respuestas a una hoja de cálculo.
+const GOOGLE_SCRIPT_URL = "";
+
+const items = [
+"Cuando trabajo en equipo, suelo tomar la iniciativa y orientar las decisiones.",
+"Me resulta natural establecer conversaciones, generar conexiones y motivar a otros.",
+"Prefiero escuchar las diferentes opiniones antes de tomar una posición.",
+"Antes de decidir, necesito revisar los datos y analizar los posibles escenarios.",
+"Me siento cómodo asumiendo el control cuando una situación requiere una solución inmediata.",
+"Disfruto comunicar mis ideas con entusiasmo y persuadir a otros para que se sumen.",
+"Procuro mantener la armonía del equipo, incluso cuando existen diferencias.",
+"Me preocupa que las instrucciones y los procesos sean claros, precisos y bien ejecutados.",
+"Cuando surge un problema, me enfoco rápidamente en encontrar una solución y avanzar.",
+"Mi energía y entusiasmo suelen influir en el ánimo de las personas que me rodean.",
+"Soy paciente para acompañar a otros cuando necesitan tiempo para adaptarse a un cambio.",
+"Me cuesta avanzar cuando siento que no tengo suficiente información para tomar una decisión.",
+"Prefiero las conversaciones directas, concretas y orientadas a resultados.",
+"Me gusta compartir ideas, contar historias y generar conversaciones participativas.",
+"Valoro las relaciones de confianza y la estabilidad en los equipos de trabajo.",
+"Me caracterizo por prestar atención a los detalles y anticipar posibles errores.",
+"Cuando hay desacuerdos, suelo expresar claramente mi posición y defenderla.",
+"Me resulta fácil generar entusiasmo alrededor de una idea o proyecto.",
+"Antes de exigir resultados, procuro comprender las necesidades de las personas.",
+"Me siento más seguro cuando existen criterios, estándares y expectativas claramente definidos."
+];
+
+const groups = [
+ {name:"Directivo (D)", ids:[0,4,8,12,16], desc:"Directo, decidido y orientado a resultados. Puede necesitar cuidar la escucha y el tono cuando hay presión."},
+ {name:"Influyente (I)", ids:[1,5,9,13,17], desc:"Expresivo, sociable y persuasivo. Puede fortalecer el seguimiento, la concreción y la escucha de detalles."},
+ {name:"Estable (S)", ids:[2,6,10,14,18], desc:"Paciente, colaborador y conciliador. Puede practicar conversaciones difíciles y decisiones oportunas."},
+ {name:"Analítico (C)", ids:[3,7,11,15,19], desc:"Reflexivo, preciso y estructurado. Puede trabajar la agilidad, la síntesis y la tolerancia a la incertidumbre."}
+];
+
+const qRoot=document.getElementById("questions");
+items.forEach((q,i)=>{
+ const block=document.createElement("div"); block.className="question";
+ const title=document.createElement("div"); title.className="qtitle"; title.textContent=(i+1)+". "+q; block.appendChild(title);
+ const scale=document.createElement("div"); scale.className="scale";
+ for(let n=1;n<=5;n++){
+  const lab=document.createElement("label");
+  const radio=document.createElement("input"); radio.type="radio"; radio.name="q"+i; radio.value=String(n); radio.required=true;
+  radio.addEventListener("change",updateProgress); lab.appendChild(radio); lab.append(document.createTextNode(String(n))); scale.appendChild(lab);
+ }
+ block.appendChild(scale);
+ const help=document.createElement("div"); help.className="scale-help"; help.innerHTML="<span>1 · Nunca me identifica</span><span>5 · Siempre me identifica</span>"; block.appendChild(help);
+ qRoot.appendChild(block);
+});
+
+document.getElementById("startBtn").addEventListener("click",()=>{
+ const name=document.getElementById("participant").value.trim();
+ if(!name){document.getElementById("nameError").classList.remove("hidden");return;}
+ document.getElementById("nameError").classList.add("hidden");
+ document.getElementById("intro").classList.add("hidden");
+ document.getElementById("survey").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+function updateProgress(){
+ const count=items.filter((_,i)=>document.querySelector('input[name="q'+i+'"]:checked')).length;
+ document.getElementById("progress").value=count;
+ document.getElementById("progressText").textContent=count+" de 20 respondidas";
+ document.getElementById("progressPct").textContent=Math.round(count/20*100)+" %";
+}
+function rangeLabel(v){return v>=21?"Tendencia muy marcada":v>=16?"Tendencia frecuente":v>=11?"Tendencia moderada":"Tendencia menos habitual";}
+document.getElementById("survey").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const answers=items.map((_,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
+ if(answers.some(x=>!x)){document.getElementById("formError").classList.remove("hidden");return;}
+ document.getElementById("formError").classList.add("hidden");
+ const values=answers.map(x=>Number(x.value));
+ const totals=groups.map(g=>g.ids.reduce((sum,i)=>sum+values[i],0));
+ const max=Math.max(...totals);
+ const leaders=groups.filter((g,i)=>max-totals[i]<=2);
+ document.getElementById("greeting").textContent="Gracias por participar, "+document.getElementById("participant").value.trim()+". Estos son tus puntajes:";
+ document.getElementById("scores").innerHTML=groups.map((g,i)=>'<div class="score"><strong>'+g.name+'</strong><b>'+totals[i]+'/25</b><div class="note">'+rangeLabel(totals[i])+'</div></div>').join("");
+ document.getElementById("profile").innerHTML="<strong>"+(leaders.length>1?"Tu perfil muestra tendencias combinadas: ":"Tu tendencia predominante es: ")+leaders.map(g=>g.name).join(" + ")+"</strong><p>"+leaders.map(g=>g.desc).join("</p><p>")+"</p>";
+ document.getElementById("survey").classList.add("hidden");
+ document.getElementById("results").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+ const payload={
+  nombre:document.getElementById("participant").value.trim(),
+  respuestas:values,
+  reflexion:document.getElementById("reflection").value.trim(),
+  puntaje_directivo:totals[0],puntaje_influyente:totals[1],puntaje_estable:totals[2],puntaje_analitico:totals[3],
+  perfil:leaders.map(g=>g.name).join(" + "),
+  fecha:new Date().toISOString()
+ };
+ const status=document.getElementById("saveStatus");
+ if(GOOGLE_SCRIPT_URL){
+  status.textContent="Guardando tus respuestas...";
+  try{
+   await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+   status.textContent="Tu respuesta fue enviada. ¡Gracias por participar!";
+  }catch(err){status.textContent="No fue posible confirmar el envío. Por favor, informa al organizador.";}
+ }else{
+  status.textContent="El resultado se calculó correctamente. Para almacenar las respuestas de todos los participantes, el organizador debe conectar esta página con Google Sheets.";
+ }
+});
+</script>
+</body>
+</html>
